@@ -1,0 +1,294 @@
+ERP MANAGEMENT SYSTEM - ADVANCED STRUCTURE IMPLEMENTATION GUIDE
+================================================================
+
+CRITICAL: You need to free up disk space before continuing!
+- D: drive is out of space
+- C:\Users\PHEAR\AppData is also full
+- Clear temp files, downloads, or move files to another drive
+
+COMPLETED SO FAR:
+-----------------
+✅ Split settings into base, development, production, testing
+✅ Created core utilities (permissions, exceptions, constants)
+✅ Created accounts models structure with User, Role, Permission
+✅ Reorganized backend/config and backend/apps structure
+
+REMAINING STRUCTURE TO CREATE:
+==============================
+
+1. SETTINGS CONFIGURATION
+-------------------------
+backend/config/settings/
+├── __init__.py          ✅ DONE
+├── base.py              ✅ MOVED
+├── development.py       ✅ DONE
+├── production.py        ✅ DONE  
+└── testing.py           ✅ DONE
+
+2. CORE APP - Full Structure
+-----------------------------
+backend/apps/core/
+├── models.py            ✅ EXISTS
+├── exceptions.py        ✅ DONE
+├── permissions.py       ✅ DONE
+├── pagination.py        ⏳ PARTIAL
+├── middleware.py        ⏳ PARTIAL
+├── constants.py         ⏳ PARTIAL
+├── utils.py             ⏳ PARTIAL
+└── api/v1/
+    ├── urls.py          ❌ TODO
+    └── views.py         ❌ TODO
+
+3. ACCOUNTS APP - Service/Selector Pattern
+-------------------------------------------
+backend/apps/accounts/
+├── models/
+│   ├── __init__.py      ✅ DONE
+│   ├── user.py          ⏳ PARTIAL
+│   ├── role.py          ✅ DONE
+│   ├── permission.py    ✅ DONE
+│   └── user_role.py     ❌ TODO
+├── services/
+│   ├── __init__.py      ❌ TODO
+│   ├── auth_service.py  ⏳ PARTIAL
+│   └── user_service.py  ⏳ PARTIAL
+├── selectors/
+│   ├── __init__.py      ❌ TODO
+│   └── user_selector.py ⏳ PARTIAL
+├── serializers/         ❌ TODO (split by model)
+├── views/               ❌ TODO (split by function)
+├── urls.py              ✅ EXISTS
+├── admin.py             ✅ EXISTS
+└── tests/               ❌ TODO
+
+4. EMPLOYEES APP - Complete Structure
+--------------------------------------
+backend/apps/employees/
+├── models/
+│   ├── __init__.py      ❌ TODO
+│   ├── employee.py      ❌ TODO
+│   ├── attendance.py    ❌ TODO
+│   ├── leave.py         ❌ TODO
+│   └── payroll.py       ❌ TODO
+├── services/            ❌ TODO
+├── selectors/           ❌ TODO
+├── serializers/         ❌ TODO
+├── views/               ❌ TODO
+├── urls.py              ✅ EXISTS
+└── tests/               ❌ TODO
+
+5. INVENTORY APP - Warehouse Management
+----------------------------------------
+backend/apps/inventory/
+├── models/
+│   ├── __init__.py              ❌ TODO
+│   ├── warehouse.py             ❌ TODO
+│   ├── stock.py                 ❌ TODO
+│   ├── stock_movement.py        ❌ TODO
+│   ├── stock_transfer.py        ❌ TODO
+│   └── stock_adjustment.py      ❌ TODO
+├── services/                     ❌ TODO
+├── selectors/                    ❌ TODO
+├── serializers/                  ❌ TODO
+└── views/                        ❌ TODO
+
+6. PRODUCTS APP - Catalog Management
+-------------------------------------
+backend/apps/products/
+├── models/
+│   ├── __init__.py          ❌ TODO
+│   ├── product.py           ❌ TODO
+│   ├── category.py          ❌ TODO
+│   ├── brand.py             ❌ TODO
+│   ├── unit.py              ❌ TODO
+│   └── product_variant.py   ❌ TODO
+
+7. SALES APP - Complete Sales Module
+-------------------------------------
+backend/apps/sales/
+├── models/
+│   ├── customer.py          ❌ TODO
+│   ├── sales_order.py       ❌ TODO
+│   ├── sales_order_item.py  ❌ TODO
+│   ├── invoice.py           ❌ TODO
+│   └── payment.py           ❌ TODO
+
+8. PURCHASES APP
+----------------
+backend/apps/purchases/
+├── models/
+│   ├── supplier.py          ❌ TODO
+│   ├── purchase_order.py    ❌ TODO
+│   ├── purchase_item.py     ❌ TODO
+│   └── goods_receipt.py     ❌ TODO
+
+9. FINANCE APP
+--------------
+backend/apps/finance/
+├── models/
+│   ├── account.py           ❌ TODO
+│   ├── journal_entry.py     ❌ TODO
+│   ├── transaction.py       ❌ TODO
+│   └── expense.py           ❌ TODO
+
+ARCHITECTURAL PATTERNS TO IMPLEMENT:
+====================================
+
+1. SERVICE LAYER PATTERN
+   - Put business logic in services/
+   - Services handle write operations (create, update, delete)
+   - Services can call other services
+   - Services handle transactions
+
+2. SELECTOR PATTERN
+   - Put query logic in selectors/
+   - Selectors handle read operations
+   - Selectors return QuerySets or model instances
+   - No business logic in selectors
+
+3. SPLIT MODELS
+   - One model per file in models/
+   - Cleaner imports
+   - Better organization
+   - Easier to maintain
+
+4. ENVIRONMENT-SPECIFIC SETTINGS
+   - base.py: Common settings
+   - development.py: Dev-specific (DEBUG=True, loose CORS)
+   - production.py: Prod-specific (security, logging)
+   - testing.py: Test-specific (in-memory DB, fast hashing)
+
+5. API VERSIONING
+   - Use api/v1/ structure
+   - Easier to maintain backward compatibility
+   - Can add v2 without breaking v1
+
+EXAMPLE FILE STRUCTURE:
+=======================
+
+# Employee Service (services/employee_service.py)
+class EmployeeService:
+    @staticmethod
+    @transaction.atomic
+    def create_employee(data: Dict) -> Employee:
+        # Business logic here
+        pass
+    
+    @staticmethod
+    def update_salary(employee_id: int, new_salary: Decimal):
+        # Business logic here
+        pass
+
+# Employee Selector (selectors/employee_selector.py)
+class EmployeeSelector:
+    @staticmethod
+    def get_by_id(employee_id: int) -> Optional[Employee]:
+        # Query logic here
+        pass
+    
+    @staticmethod
+    def get_active_employees() -> QuerySet[Employee]:
+        # Query logic here
+        pass
+
+# View (views/employee_views.py)
+class EmployeeViewSet(viewsets.ModelViewSet):
+    def create(self, request):
+        # Validate
+        # Call service
+        result = EmployeeService.create_employee(validated_data)
+        # Return response
+        pass
+
+STEPS TO COMPLETE AFTER FREEING DISK SPACE:
+===========================================
+
+1. Clear disk space on both C: and D: drives
+
+2. Update manage.py and wsgi.py/asgi.py:
+   - Change 'config.settings' to 'config.settings'
+   - Settings __init__.py will auto-load correct environment
+
+3. Create service files for each app
+
+4. Create selector files for each app
+
+5. Split existing models into separate files
+
+6. Create tests/ directories with test files
+
+7. Update requirements.txt with any new packages:
+   - django-extensions (for development)
+   - Add any additional packages needed
+
+8. Run migrations:
+   python manage.py makemigrations
+   python manage.py migrate
+
+9. Test the new structure:
+   DJANGO_ENV=development python manage.py runserver
+
+ENVIRONMENT VARIABLE USAGE:
+==========================
+
+# Development (default)
+python manage.py runserver
+
+# Or explicitly
+DJANGO_ENV=development python manage.py runserver
+
+# Production
+DJANGO_ENV=production python manage.py runserver
+
+# Testing
+DJANGO_ENV=testing python manage.py test
+
+BENEFITS OF THIS STRUCTURE:
+===========================
+
+1. SCALABILITY
+   - Easy to add new features
+   - Clear separation of concerns
+   - Modular architecture
+
+2. MAINTAINABILITY
+   - Easy to find code
+   - Clear responsibility boundaries
+   - Better code organization
+
+3. TESTABILITY
+   - Services are easy to test
+   - Selectors are easy to test
+   - Mock dependencies easily
+
+4. TEAM COLLABORATION
+   - Multiple developers can work without conflicts
+   - Clear code ownership
+   - Easier code reviews
+
+5. FLEXIBILITY
+   - Easy to switch between environments
+   - Can override settings per environment
+   - Easy to add new API versions
+
+NEXT IMMEDIATE STEPS:
+====================
+
+1. FREE UP DISK SPACE (CRITICAL!)
+   - Delete temporary files
+   - Clear browser cache
+   - Remove old downloads
+   - Move large files to another drive
+   - Target: At least 2-3 GB free space
+
+2. Once space is available, run:
+   python manage.py makemigrations
+   python manage.py migrate
+
+3. Continue creating remaining files using the structure above
+
+4. Update imports in existing files to use new structure
+
+5. Test each module as you create it
+
+Good luck! The foundation is there, just needs disk space to complete.

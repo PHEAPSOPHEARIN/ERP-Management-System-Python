@@ -1,0 +1,13 @@
+﻿export default function ReportsPage() {
+  return (
+    <div>
+      <div className="mb-6">
+        <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Reports</h1>
+        <p className="text-gray-500 dark:text-gray-400 mt-1">Manage your reports</p>
+      </div>
+      <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-8 text-center">
+        <p className="text-gray-500 dark:text-gray-400">No data yet. Connect the backend to see data here.</p>
+      </div>
+    </div>
+  );
+}
